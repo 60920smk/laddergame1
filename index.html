@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>워크북 10쪽 | 고등학교 교육과정 사다리타기</title>
+  <style>
+    :root {
+      --bg: #fff8e7;
+      --panel: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --border: #fed7aa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 22px 32px;
+      user-select: none;
+    }
+
+    .app-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* 상단 헤더 */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      padding: 14px 22px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.1);
+      border: 2px solid #fde68a;
+      margin-bottom: 16px;
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      background: #ffedd5;
+      color: #c2410c;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #fdba74;
+    }
+    .title-group h1 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { background: #f1f5f9; transform: translateY(-1px); }
+    .btn.primary {
+      background: #f97316;
+      border-color: #ea580c;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+    }
+    .btn.primary:hover { background: #ea580c; }
+    .btn.active-toggle {
+      background: #eef2ff;
+      border-color: #6366f1;
+      color: #4338ca;
+    }
+
+    /* 사다리 메인 보드 */
+    .board-card {
+      background: #fef9c3;
+      border: 3px solid #f59e0b;
+      border-radius: 26px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 12px 32px rgba(180, 83, 9, 0.12);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .guide-bar {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 14px;
+    }
+    .guide-bar span {
+      background: #ffffff;
+      padding: 5px 16px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.08);
+      display: inline-block;
+    }
+
+    /* 상단 8개 용어 버튼 */
+    .top-terms {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .term-btn {
+      background: #ffffff;
+      border: 2.5px solid #f59e0b;
+      border-radius: 18px;
+      padding: 10px 4px;
+      min-height: 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 0 #d97706;
+      font-family: inherit;
+      position: relative;
+    }
+    .term-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      background: #fff7ed;
+      box-shadow: 0 7px 0 #d97706;
+    }
+    .term-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #d97706;
+    }
+    .term-btn.running {
+      background: #ffedd5;
+      border-color: #ea580c;
+      transform: scale(1.04);
+    }
+    .term-btn.done {
+      background: #f0fdf4;
+      border-color: #22c55e;
+      box-shadow: 0 4px 0 #16a34a;
+    }
+    .term-label {
+      font-size: 15px;
+      font-weight: 900;
+      color: #1e293b;
+      line-height: 1.2;
+      word-break: keep-all;
+      text-align: center;
+    }
+    .term-arrow {
+      font-size: 12px;
+      font-weight: 900;
+      color: #ea580c;
+    }
+    .term-btn.done .term-arrow {
+      color: #15803d;
+    }
+
+    /* 사다리 SVG 영역 */
+    .ladder-stage {
+      width: 100%;
+      height: 360px;
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(254,240,138,0.35) 100%);
+      border-radius: 18px;
+      margin: 4px 0;
+    }
+    .ladder-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 하단 8개 쇼핑카트 */
+    .bottom-carts {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .cart-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 10px 6px 8px;
+      text-align: center;
+      border: 2.5px solid #e2e8f0;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      cursor: pointer;
+    }
+    .cart-card:hover {
+      transform: translateY(-2px);
+    }
+    .cart-card.arrived {
+      transform: scale(1.08);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+      z-index: 5;
+    }
+    .cart-icon-wrap {
+      width: 54px;
+      height: 44px;
+      margin: 0 auto 4px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.18);
+    }
+    .cart-match-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: #64748b;
+      min-height: 18px;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+    .cart-card.matched .cart-match-tag {
+      color: #0f172a;
+    }
+
+    /* 하단 용어 정리 카드 그리드 */
+    .summary-section {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 20px;
+      border: 2px solid #fde68a;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .summary-head h2 {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .progress-pill {
+      font-size: 13px;
+      font-weight: 800;
+      background: #ffedd5;
+      color: #c2410c;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 900px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .term-label { font-size: 12px; }
+    }
+    .def-mini {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .def-mini.revealed {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+    .def-mini-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .def-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      color: white;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .def-term-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .def-mini-text {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 정답 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 30px 32px;
+      max-width: 560px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      border: 4px solid #f59e0b;
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-cart-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      color: white;
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+    .modal-term {
+      font-size: 34px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 14px;
+      letter-spacing: -0.5px;
+    }
+    .modal-desc {
+      font-size: 18px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.65;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      word-break: keep-all;
+      text-align: left;
+    }
+    .modal-close-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      border-radius: 14px;
+      border: none;
+      background: #f97316;
+      color: white;
+      cursor: pointer;
+    }
+    .modal-close-btn:hover { background: #ea580c; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- 상단 바 -->
+    <header class="header">
+      <div class="title-group">
+        <span class="badge">워크북 10쪽</span>
+        <h1>🛒 고등학교 교육과정 이해하기 사다리타기</h1>
+      </div>
+      <div class="controls">
+        <button id="speedBtn" class="btn active-toggle" onclick="toggleSpeed()">속도: 보통</button>
+        <button id="soundBtn" class="btn active-toggle" onclick="toggleSound()">🔊 소리 켜짐</button>
+        <button class="btn primary" onclick="revealAll()">전체 정답 보기</button>
+        <button class="btn" onclick="resetBoard()">초기화</button>
+      </div>
+    </header>
+
+    <!-- 사다리 게임 보드 -->
+    <section class="board-card">
+      <div class="guide-bar">
+        <span id="guideText">👆 위 8개 용어 중 하나를 클릭하면 서우리가 사다리를 타고 정답 카트로 내려가요!</span>
+      </div>
+
+      <!-- 상단 8개 용어 -->
+      <div id="topTerms" class="top-terms"></div>
+
+      <!-- 사다리 SVG -->
+      <div class="ladder-stage">
+        <svg id="ladderSvg" class="ladder-svg" viewBox="0 0 1000 360" preserveAspectRatio="none"></svg>
+      </div>
+
+      <!-- 하단 8개 쇼핑카트 -->
+      <div id="bottomCarts" class="bottom-carts"></div>
+    </section>
+
+    <!-- 하단 정답 정리 보드 -->
+    <section class="summary-section">
+      <div class="summary-head">
+        <h2>📋 워크북 10쪽 핵심 용어 정답 확인</h2>
+        <span id="progressPill" class="progress-pill">0 / 8 완료</span>
+      </div>
+      <div id="summaryGrid" class="summary-grid"></div>
+    </section>
+  </div>
+
+  <!-- 정답 설명 팝업 -->
+  <div id="answerModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div id="modalCartBadge" class="modal-cart-badge"></div>
+      <div id="modalTerm" class="modal-term"></div>
+      <div id="modalDesc" class="modal-desc"></div>
+      <button class="modal-close-btn" onclick="closeModal()">확인 (다음 용어 고르기)</button>
+    </div>
+  </div>
+
+  <script>
+    // 워크북 10쪽 상단 8개 용어 (왼쪽 -> 오른쪽)
+    const TOP_TERMS = [
+      {
+        col: 0,
+        name: '1학점',
+        short: '1학점',
+        color: '#ef4444',
+        desc: "고등학교에서는 '학점'으로 이수시간을 말합니다. 1학점은 50분을 기준으로 16회를 이수하는 수업량을 의미합니다. (예: 3학점 과목은 일주일에 3시간, 4학점 과목은 일주일에 4시간 공부)"
+      },
+      {
+        col: 1,
+        name: '192학점',
+        short: '192학점',
+        color: '#f97316',
+        desc: "학생들은 고등학교에 입학해 3년간 최소 192학점을 취득·누적해야 졸업이 가능합니다."
+      },
+      {
+        col: 2,
+        name: '학기제',
+        short: '학기제',
+        color: '#eab308',
+        desc: "고등학교에서는 모든 과목을 학기 단위로 이수하게 됩니다. 학기제란 한 학기 동안 과목을 이수하고 해당 과목의 학점을 취득하는 것을 말합니다."
+      },
+      {
+        col: 3,
+        name: '공통 과목',
+        short: '공통\n과목',
+        color: '#22c55e',
+        desc: "주로 1학년 때 배우며, 고등학생에게 필요한 기초 소양 및 기본 학력 함양, 학문의 기본 내용 이해를 위한 과목입니다."
+      },
+      {
+        col: 4,
+        name: '선택 과목',
+        short: '선택\n과목',
+        color: '#0ea5e9',
+        desc: "자신의 적성과 진로에 따라 자율적으로 선택하여 배우는 과목입니다."
+      },
+      {
+        col: 5,
+        name: '일반 선택 과목',
+        short: '일반\n선택 과목',
+        color: '#3b82f6',
+        desc: "선택 과목 중 교과별 학문 영역 내의 주요한 학습 내용의 이해 및 탐구를 위한 과목입니다."
+      },
+      {
+        col: 6,
+        name: '진로 선택 과목',
+        short: '진로\n선택 과목',
+        color: '#ec4899',
+        desc: "선택 과목 중 교과별로 심화된 학습을 하고 진로와 관련된 것을 배우는 과목입니다."
+      },
+      {
+        col: 7,
+        name: '융합 선택 과목',
+        short: '융합\n선택 과목',
+        color: '#8b5cf6',
+        desc: "선택 과목 중 교과와 교과 또는 교과와 다른 교과의 주제를 융합하여 배우는 과목입니다. 융합적인 주제 및 문제를 해결해 보며 실생활 맥락 속에서 지식을 적용·실천하는 능력을 기를 수 있습니다."
+      }
+    ];
+
+    // 워크북 10쪽 하단 8개 쇼핑카트 (왼쪽 -> 오른쪽 순서 그대로!)
+    const BOTTOM_CARTS = [
+      { col: 0, num: 5, color: '#ef4444' }, // 빨강
+      { col: 1, num: 7, color: '#f97316' }, // 주황
+      { col: 2, num: 2, color: '#eab308' }, // 노랑
+      { col: 3, num: 8, color: '#22c55e' }, // 초록
+      { col: 4, num: 1, color: '#0ea5e9' }, // 파랑
+      { col: 5, num: 4, color: '#1d4ed8' }, // 남색
+      { col: 6, num: 6, color: '#ec4899' }, // 분홍
+      { col: 7, num: 3, color: '#9333ea' }  // 보라
+    ];
+
+    // 워크북 10쪽 사다리 가로·대각선 연결 (정확히 16개, y는 0~100 비율)
+    const RUNGS = [
+      { col: 2, yL: 14, yR: 24 }, // 2-3 대각선
+      { col: 5, yL: 18, yR: 18 },
+      { col: 3, yL: 27, yR: 27 },
+      { col: 0, yL: 30, yR: 44 }, // 0-1 대각선
+      { col: 6, yL: 30, yR: 44 }, // 6-7 대각선
+      { col: 4, yL: 33, yR: 33 },
+      { col: 5, yL: 40, yR: 40 },
+      { col: 1, yL: 48, yR: 48 },
+      { col: 3, yL: 55, yR: 47 }, // 3-4 대각선 (오른쪽 위)
+      { col: 5, yL: 55, yR: 55 },
+      { col: 2, yL: 64, yR: 64 },
+      { col: 4, yL: 66, yR: 66 },
+      { col: 0, yL: 72, yR: 72 },
+      { col: 5, yL: 75, yR: 75 },
+      { col: 1, yL: 79, yR: 79 },
+      { col: 6, yL: 80, yR: 80 }
+    ];
+
+    const SVG_W = 1000;
+    const SVG_H = 360;
+    const TOP_Y = 14;
+    const BOT_Y = 346;
+
+    function colToX(col) {
+      return ((col + 0.5) / 8) * SVG_W;
+    }
+    function pctToY(pct) {
+      return TOP_Y + (pct / 100) * (BOT_Y - TOP_Y);
+    }
+
+    // 경로 계산 (워크북 사다리 규칙 100% 동일)
+    function computePath(startCol) {
+      let col = startCol;
+      let yPct = 0;
+      const points = [{ x: colToX(col), y: TOP_Y }];
+
+      while (true) {
+        const candidates = [];
+        RUNGS.forEach(r => {
+          if (r.col === col && r.yL > yPct) {
+            candidates.push({ yStart: r.yL, nextCol: col + 1, yEnd: r.yR });
+          } else if (r.col + 1 === col && r.yR > yPct) {
+            candidates.push({ yStart: r.yR, nextCol: col, yEnd: r.yL });
+          }
+        });
+        if (candidates.length === 0) break;
+        candidates.sort((a, b) => a.yStart - b.yStart);
+        const next = candidates[0];
+        points.push({ x: colToX(col), y: pctToY(next.yStart) });
+        points.push({ x: colToX(next.nextCol), y: pctToY(next.yEnd) });
+        col = next.nextCol;
+        yPct = next.yEnd;
+      }
+
+      points.push({ x: colToX(col), y: BOT_Y });
+      return { points, endCol: col };
+    }
+
+    // 상태 변수
+    let isAnimating = false;
+    let fastMode = false;
+    let soundOn = true;
+    let revealedCols = new Set();
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.08, type = 'sine', vol = 0.12) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playFanfare() {
+      if (!soundOn) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 0.22, 'triangle', 0.15), idx * 95);
+      });
+    }
+
+    // 초기 렌더링
+    function renderAll() {
+      // 상단 버튼
+      document.getElementById('topTerms').innerHTML = TOP_TERMS.map(t => `
+        <button id="term-btn-${t.col}" class="term-btn" onclick="startLadder(${t.col})">
+          <div class="term-label">${t.short.replace('\n', '<br>')}</div>
+          <div class="term-arrow" id="term-arrow-${t.col}">▼ 출발</div>
+        </button>
+      `).join('');
+
+      // 하단 카트
+      document.getElementById('bottomCarts').innerHTML = BOTTOM_CARTS.map(c => `
+        <div id="cart-col-${c.col}" class="cart-card" onclick="onCartClick(${c.col})">
+          <div class="cart-icon-wrap" style="background:${c.color};">🛒 ${c.num}</div>
+          <div class="cart-match-tag" id="cart-tag-${c.col}">?</div>
+        </div>
+      `).join('');
+
+      drawBaseLadder();
+      renderSummaryGrid();
+    }
+
+    function drawBaseLadder() {
+      const svg = document.getElementById('ladderSvg');
+      let html = '';
+
+      // 마트 선반 느낌의 배경 가로줄
+      for (let i = 1; i <= 4; i++) {
+        const y = TOP_Y + (i / 5) * (BOT_Y - TOP_Y);
+        html += `<line x1="20" y1="${y}" x2="980" y2="${y}" stroke="rgba(217,119,6,0.12)" stroke-width="2" stroke-dasharray="8 8" />`;
+      }
+
+      // 기본 사다리 그림자 + 흰색 레일 (세로 8줄)
+      for (let c = 0; c < 8; c++) {
+        const x = colToX(c);
+        html += `<line x1="${x}" y1="${TOP_Y}" x2="${x}" y2="${BOT_Y}" stroke="rgba(180,83,9,0.18)" stroke-width="16" stroke-linecap="round" />`;
+        html += `<line x1="${x}" y1="${TOP_Y}" x2="${x}" y2="${BOT_Y}" stroke="#ffffff" stroke-width="11" stroke-linecap="round" />`;
+      }
+
+      // 가로/대각선 다리 16개
+      RUNGS.forEach(r => {
+        const x1 = colToX(r.col);
+        const y1 = pctToY(r.yL);
+        const x2 = colToX(r.col + 1);
+        const y2 = pctToY(r.yR);
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(180,83,9,0.18)" stroke-width="15" stroke-linecap="round" />`;
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="10" stroke-linecap="round" />`;
+      });
+
+      // 활성 경로 레이어 & 움직이는 캐릭터 레이어
+      html += `<g id="trailsLayer"></g>`;
+      html += `<g id="runnerLayer"></g>`;
+      svg.innerHTML = html;
+    }
+
+    function pointsToPathD(pts) {
+      return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    }
+
+    function startLadder(col) {
+      if (isAnimating) return;
+      isAnimating = true;
+
+      const term = TOP_TERMS[col];
+      const { points, endCol } = computePath(col);
+      const targetCart = BOTTOM_CARTS[endCol];
+
+      // 기존 하이라이트 정리
+      document.querySelectorAll('.cart-card').forEach(el => el.classList.remove('arrived'));
+      document.querySelectorAll('.term-btn').forEach(el => el.classList.remove('running'));
+      document.getElementById(`term-btn-${col}`).classList.add('running');
+      document.getElementById('guideText').textContent = `🏃 '${term.name}' 출발! 어느 번호의 쇼핑카트로 들어갈까요?`;
+
+      // 기존 완료된 선은 흐리게, 현재 선은 진하게
+      const trailsLayer = document.getElementById('trailsLayer');
+      trailsLayer.querySelectorAll('path').forEach(p => {
+        p.setAttribute('stroke-opacity', '0.25');
+        p.setAttribute('stroke-width', '6');
+      });
+
+      const oldSame = document.getElementById(`trail-${col}`);
+      if (oldSame) oldSame.remove();
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const pathEl = document.createElementNS(ns, 'path');
+      pathEl.setAttribute('id', `trail-${col}`);
+      pathEl.setAttribute('d', pointsToPathD(points));
+      pathEl.setAttribute('fill', 'none');
+      pathEl.setAttribute('stroke', targetCart.color);
+      pathEl.setAttribute('stroke-width', '10');
+      pathEl.setAttribute('stroke-linecap', 'round');
+      pathEl.setAttribute('stroke-linejoin', 'round');
+      pathEl.setAttribute('stroke-opacity', '0.95');
+      trailsLayer.appendChild(pathEl);
+
+      const totalLen = pathEl.getTotalLength();
+      pathEl.style.strokeDasharray = totalLen;
+      pathEl.style.strokeDashoffset = totalLen;
+
+      // 움직이는 서우리 캐릭터 마커
+      const runnerLayer = document.getElementById('runnerLayer');
+      runnerLayer.innerHTML = `
+        <g id="runnerNode">
+          <circle r="19" fill="${targetCart.color}" stroke="#ffffff" stroke-width="4" />
+          <text text-anchor="middle" dominant-baseline="central" font-size="20">🧸</text>
+        </g>
+      `;
+      const runner = document.getElementById('runnerNode');
+
+      const duration = fastMode ? 1200 : 2500;
+      const startTime = performance.now();
+      let lastSoundStep = -1;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const currentLen = totalLen * t;
+
+        pathEl.style.strokeDashoffset = totalLen - currentLen;
+        const pt = pathEl.getPointAtLength(currentLen);
+        runner.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
+
+        const soundStep = Math.floor(t * 10);
+        if (soundStep > lastSoundStep && t < 1) {
+          lastSoundStep = soundStep;
+          playTone(340 + soundStep * 32, 0.05, 'sine', 0.08);
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          // 도착 완료!
+          isAnimating = false;
+          playFanfare();
+          revealedCols.add(col);
+          markAsMatched(col, endCol);
+          document.getElementById(`term-btn-${col}`).classList.remove('running');
+          document.getElementById(`cart-col-${endCol}`).classList.add('arrived');
+          document.getElementById('guideText').textContent = `🎉 '${term.name}' → ${targetCart.num}번 카트 도착!`;
+
+          setTimeout(() => {
+            openModal(term, targetCart);
+          }, 380);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function markAsMatched(topCol, endCol) {
+      const term = TOP_TERMS[topCol];
+      const cart = BOTTOM_CARTS[endCol];
+      const btn = document.getElementById(`term-btn-${topCol}`);
+      btn.classList.add('done');
+      document.getElementById(`term-arrow-${topCol}`).textContent = `✔ ${cart.num}번 카트`;
+
+      const cartEl = document.getElementById(`cart-col-${endCol}`);
+      cartEl.classList.add('matched');
+      cartEl.style.borderColor = cart.color;
+      document.getElementById(`cart-tag-${endCol}`).textContent = term.name;
+
+      renderSummaryGrid();
+    }
+
+    function renderSummaryGrid() {
+      document.getElementById('progressPill').textContent = `${revealedCols.size} / 8 완료`;
+      const grid = document.getElementById('summaryGrid');
+      grid.innerHTML = TOP_TERMS.map(t => {
+        const { endCol } = computePath(t.col);
+        const cart = BOTTOM_CARTS[endCol];
+        const isOpen = revealedCols.has(t.col);
+        return `
+          <div class="def-mini ${isOpen ? 'revealed' : ''}" onclick="${isOpen ? `openModalByCol(${t.col})` : `startLadder(${t.col})`}">
+            <div class="def-mini-top">
+              <div class="def-num" style="background:${isOpen ? cart.color : '#94a3b8'};">${isOpen ? cart.num : '?'}</div>
+              <div class="def-term-name">${t.name}</div>
+            </div>
+            <div class="def-mini-text">${isOpen ? t.desc : '사다리를 타면 정답 번호와 설명이 열립니다.'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onCartClick(endCol) {
+      // 이미 연결된 카트를 누르면 설명 팝업 다시 열기
+      for (const t of TOP_TERMS) {
+        const res = computePath(t.col);
+        if (res.endCol === endCol && revealedCols.has(t.col)) {
+          openModal(t, BOTTOM_CARTS[endCol]);
+          return;
+        }
+      }
+    }
+
+    function openModalByCol(col) {
+      const term = TOP_TERMS[col];
+      const { endCol } = computePath(col);
+      openModal(term, BOTTOM_CARTS[endCol]);
+    }
+
+    function openModal(term, cart) {
+      const badge = document.getElementById('modalCartBadge');
+      badge.textContent = `🛒 ${cart.num}번 카트 도착!`;
+      badge.style.background = cart.color;
+      document.getElementById('modalTerm').textContent = term.name;
+      document.getElementById('modalDesc').textContent = term.desc;
+      document.getElementById('answerModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('answerModal').classList.add('hidden');
+    }
+
+    function revealAll() {
+      if (isAnimating) return;
+      const trailsLayer = document.getElementById('trailsLayer');
+      trailsLayer.innerHTML = '';
+      document.getElementById('runnerLayer').innerHTML = '';
+      const ns = 'http://www.w3.org/2000/svg';
+
+      TOP_TERMS.forEach(t => {
+        const { points, endCol } = computePath(t.col);
+        const cart = BOTTOM_CARTS[endCol];
+        const pathEl = document.createElementNS(ns, 'path');
+        pathEl.setAttribute('id', `trail-${t.col}`);
+        pathEl.setAttribute('d', pointsToPathD(points));
+        pathEl.setAttribute('fill', 'none');
+        pathEl.setAttribute('stroke', cart.color);
+        pathEl.setAttribute('stroke-width', '7');
+        pathEl.setAttribute('stroke-linecap', 'round');
+        pathEl.setAttribute('stroke-linejoin', 'round');
+        pathEl.setAttribute('stroke-opacity', '0.75');
+        trailsLayer.appendChild(pathEl);
+
+        revealedCols.add(t.col);
+        markAsMatched(t.col, endCol);
+      });
+      document.getElementById('guideText').textContent = '✨ 8개 용어의 모든 사다리 정답이 공개되었습니다! 아래 카드를 누르면 설명을 크게 볼 수 있어요.';
+      playFanfare();
+    }
+
+    function resetBoard() {
+      if (isAnimating) return;
+      revealedCols.clear();
+      renderAll();
+      document.getElementById('guideText').textContent = '👆 위 8개 용어 중 하나를 클릭하면 서우리가 사다리를 타고 정답 카트로 내려가요!';
+    }
+
+    function toggleSpeed() {
+      fastMode = !fastMode;
+      const btn = document.getElementById('speedBtn');
+      btn.textContent = fastMode ? '속도: 빠르게' : '속도: 보통';
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+      btn.classList.toggle('active-toggle', soundOn);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
